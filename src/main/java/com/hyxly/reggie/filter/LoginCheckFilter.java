@@ -13,6 +13,7 @@ import java.util.List;
 
 /**
  * 未登录拦截。白名单只放登录、退出与静态资源，其余一律要求 Session 里有员工标识。
+ * 未登录时的响应同样走统一格式：code 400 + msg NOTLOGIN。
  */
 @WebFilter(filterName = "loginCheckFilter", urlPatterns = "/*")
 public class LoginCheckFilter implements Filter {
@@ -23,6 +24,8 @@ public class LoginCheckFilter implements Filter {
             "/backend/**",
             "/front/**"
     );
+
+    private static final String NOT_LOGIN_JSON = "{\"code\":400,\"msg\":\"NOTLOGIN\",\"data\":null}";
 
     @Override
     public void doFilter(ServletRequest req, ServletResponse resp, FilterChain chain)
@@ -49,6 +52,6 @@ public class LoginCheckFilter implements Filter {
         }
 
         response.setContentType("application/json;charset=utf-8");
-        response.getWriter().write("{\"code\":0,\"msg\":\"NOTLOGIN\"}");
+        response.getWriter().write(NOT_LOGIN_JSON);
     }
 }
