@@ -37,6 +37,29 @@ curl -c cj.txt -H "Content-Type: application/json" -d '{"username":"admin","pass
 curl -b cj.txt localhost:8080/employee/3
 ```
 
+## 员工列表条件查询
+
+`GET /employee/employees`，需要先登录。两个查询参数都可选，传了就筛、不传就全查：
+
+| 请求 | 效果 |
+| --- | --- |
+| `/employee/employees` | 全部员工 |
+| `/employee/employees?name=张` | 姓名模糊匹配（`like concat('%', name, '%')`） |
+| `/employee/employees?status=1` | 状态等值匹配（1 启用 / 0 停用） |
+| `/employee/employees?name=张&status=1` | 两个条件同时生效 |
+
+- Controller：`@GetMapping("/employees")`，两个参数都标 `@RequestParam(required = false)`，不传时为 `null`、不报错
+- Service：`EmployeeServiceImpl.list(name, status)` 调 Mapper，返回前把 `password` 置空
+- Mapper：`EmployeeMapper.list(@Param("name"), @Param("status"))`
+- XML：`<where>` 包两个 `<if>`，条件成立才拼 `and ...`，`<where>` 会自动去掉多余的开头 `and`；没有条件时等同于 `select * from employee order by id`
+
+```bash
+curl -b cj.txt "localhost:8080/employee/employees"
+curl -b cj.txt "localhost:8080/employee/employees?name=张"
+curl -b cj.txt "localhost:8080/employee/employees?status=1"
+curl -b cj.txt "localhost:8080/employee/employees?name=张&status=1"
+```
+
 ## 目录
 
 ```
@@ -44,7 +67,7 @@ src/main/java/com/hyxly/reggie
 ├── controller/  EmployeeController
 ├── entity/      Employee
 ├── mapper/      EmployeeMapper
-├── service/     EmployeeServiceImpl（校验 + 会话写入 + 按编号查询）
+├── service/     EmployeeServiceImpl（校验 + 会话写入 + 按编号/条件查询）
 └── filter/      LoginCheckFilter（未登录拦截）
 src/main/resources
 ├── application.yml

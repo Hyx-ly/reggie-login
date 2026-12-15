@@ -6,6 +6,7 @@ import com.hyxly.reggie.mapper.EmployeeMapper;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
  * 登录校验。密码比对用统一的摘要方式，失败时不区分“账号不存在”与“密码错误”。
@@ -60,5 +61,17 @@ public class EmployeeServiceImpl {
         }
         employee.setPassword(null);
         return Result.success("查询成功", employee);
+    }
+
+    /**
+     * 员工列表条件查询，走 EmployeeMapper.list（XML 里用 where + if 动态拼条件）。
+     * name 模糊匹配、status 等值匹配，两者都可为 null；都为 null 时查全部。
+     */
+    public Result<List<Employee>> list(String name, Integer status) {
+        List<Employee> employees = employeeMapper.list(name, status);
+        for (Employee employee : employees) {
+            employee.setPassword(null);
+        }
+        return Result.success("查询成功", employees);
     }
 }

@@ -9,4 +9,17 @@
         where id = #{id}
     </select>
 
+    <select id="list" resultType="com.hyxly.reggie.entity.Employee">
+        select * from employee
+        <where>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by id
+    </select>
+
 </mapper>
