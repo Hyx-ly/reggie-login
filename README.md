@@ -23,13 +23,32 @@ mvn spring-boot:run
 4. 校验通过把员工 id 写入 Session，键名 `employee`
 5. `LoginCheckFilter` 拦全部请求，白名单只有登录与退出；未登录返回 `NOTLOGIN`
 
+## 按编号查询账号
+
+`GET /employee/{id}`，需要先登录（`LoginCheckFilter` 会拦未登录请求）。
+
+- Controller：`@GetMapping("/{id}")` 转发给 `EmployeeServiceImpl.getById(Long id)`，返回 `Result<Employee>`
+- Service：调 `EmployeeMapper.getById`，返回前把 `password` 置空
+- Mapper：`resources/mapper/EmployeeMapper.xml` 里 `select ... from employee where id = #{id}`
+- 查不到返回 `Result.fail("账号不存在")`（`code` 400）；成功返回 `code` 200 + `data`
+
+```bash
+curl -c cj.txt -H "Content-Type: application/json" -d '{"username":"admin","password":"123456"}' localhost:8080/employee/login
+curl -b cj.txt localhost:8080/employee/3
+```
+
 ## 目录
 
 ```
 src/main/java/com/hyxly/reggie
 ├── controller/  EmployeeController
-├── service/     EmployeeServiceImpl（校验 + 会话写入）
+├── entity/      Employee
+├── mapper/      EmployeeMapper
+├── service/     EmployeeServiceImpl（校验 + 会话写入 + 按编号查询）
 └── filter/      LoginCheckFilter（未登录拦截）
+src/main/resources
+├── application.yml
+└── mapper/EmployeeMapper.xml
 sql/             db_reggie.sql
 ```
 

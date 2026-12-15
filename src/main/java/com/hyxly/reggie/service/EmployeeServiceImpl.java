@@ -1,6 +1,8 @@
 package com.hyxly.reggie.service;
 
 import com.hyxly.reggie.common.Result;
+import com.hyxly.reggie.entity.Employee;
+import com.hyxly.reggie.mapper.EmployeeMapper;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletRequest;
@@ -14,6 +16,12 @@ public class EmployeeServiceImpl {
 
     private static final int MAX_FAIL = 5;
     private static final long LOCK_MINUTES = 15;
+
+    private final EmployeeMapper employeeMapper;
+
+    public EmployeeServiceImpl(EmployeeMapper employeeMapper) {
+        this.employeeMapper = employeeMapper;
+    }
 
     public Result<Long> login(String username, String password, HttpServletRequest request) {
         if (username == null || password == null || username.isBlank() || password.isBlank()) {
@@ -39,5 +47,18 @@ public class EmployeeServiceImpl {
 
     public int maxFailCount() {
         return MAX_FAIL;
+    }
+
+    /**
+     * 按编号查询账号，走 EmployeeMapper.getById（XML 里的 select）。
+     * 查不到返回 400；返回的 data 不含 password。
+     */
+    public Result<Employee> getById(Long id) {
+        Employee employee = (id == null) ? null : employeeMapper.getById(id);
+        if (employee == null) {
+            return Result.fail("账号不存在");
+        }
+        employee.setPassword(null);
+        return Result.success("查询成功", employee);
     }
 }

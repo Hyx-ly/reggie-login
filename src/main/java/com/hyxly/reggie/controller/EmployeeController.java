@@ -1,7 +1,10 @@
 package com.hyxly.reggie.controller;
 
 import com.hyxly.reggie.common.Result;
+import com.hyxly.reggie.entity.Employee;
 import com.hyxly.reggie.service.EmployeeServiceImpl;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,5 +42,13 @@ public class EmployeeController {
     public Result<Void> logout(HttpServletRequest request) {
         request.getSession().removeAttribute("employee");
         return Result.success("退出成功", null);
+    }
+
+    /**
+     * 按编号查询账号：GET /employee/3
+     */
+    @GetMapping("/{id}")
+    public Result<Employee> getById(@PathVariable("id") Long id) {
+        return employeeService.getById(id);
     }
 }
